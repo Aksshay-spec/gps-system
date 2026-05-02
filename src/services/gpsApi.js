@@ -1,20 +1,20 @@
 //src/services/gpsApi.js
+
 import axios from "axios";
 
 const API = axios.create({
   baseURL: "http://localhost:5000/api/gps",
 });
 
-export const geocodeLocation = async (address) => {
-  const res = await API.get("/geocode", {
+export const searchPlaces = (query) =>
+  API.get("/search", {
+    params: { q: query },
+  });
+
+export const geocodeLocation = (address) =>
+  API.get("/geocode", {
     params: { address },
   });
 
-  return res;
-};
-
-export const getRoute = async (data) => {
-  const res = await API.post("/route", data);
-
-  return res;
-};
+export const getRoute = (data) =>
+  API.post("/route", data);

@@ -2,29 +2,54 @@
 
 import axios from "axios";
 
-// 🌍 Geocoding (Address → Coordinates)
+const HEADERS = {
+  "User-Agent": "gps-system/1.0",
+  "Accept-Language": "en",
+};
+
+// 🌍 Search Suggestions
+export const searchPlaces = async (query) => {
+  try {
+    const response = await axios.get(
+      "https://nominatim.openstreetmap.org/search",
+      {
+        params: {
+          q: query,
+          format: "jsonv2",
+          limit: 5,
+        },
+
+        headers: HEADERS,
+      }
+    );
+
+    return response.data;
+  } catch (error) {
+    console.error(error.message);
+
+    throw new Error("Place search failed");
+  }
+};
+
+// 🌍 Geocode
 export const geocodeAddress = async (address) => {
   try {
-    const url = "https://nominatim.openstreetmap.org/search";
+    const response = await axios.get(
+      "https://nominatim.openstreetmap.org/search",
+      {
+        params: {
+          q: address,
+          format: "jsonv2",
+          limit: 1,
+        },
 
-    const response = await axios.get(url, {
-      params: {
-        q: address,
-        format: "jsonv2",
-        limit: 1,
-      },
-
-      headers: {
-        "User-Agent": "gps-system/1.0",
-        "Accept-Language": "en",
-      },
-
-      timeout: 10000,
-    });
+        headers: HEADERS,
+      }
+    );
 
     const data = response.data;
 
-    if (!data || data.length === 0) {
+    if (!data.length) {
       throw new Error("Location not found");
     }
 
@@ -34,47 +59,33 @@ export const geocodeAddress = async (address) => {
       displayName: data[0].display_name,
     };
   } catch (error) {
-    console.error(
-      "❌ GEOCODE ERROR:",
-      error.response?.data || error.message
-    );
-
-    throw new Error("Failed to geocode location");
+    throw new Error("Geocode failed");
   }
 };
 
-// 🔁 Reverse Geocoding
+// 🔁 Reverse
 export const reverseGeocode = async (lat, lng) => {
   try {
-    const url = "https://nominatim.openstreetmap.org/reverse";
+    const response = await axios.get(
+      "https://nominatim.openstreetmap.org/reverse",
+      {
+        params: {
+          lat,
+          lon: lng,
+          format: "jsonv2",
+        },
 
-    const response = await axios.get(url, {
-      params: {
-        lat,
-        lon: lng,
-        format: "jsonv2",
-      },
-
-      headers: {
-        "User-Agent": "gps-system/1.0",
-        "Accept-Language": "en",
-      },
-
-      timeout: 10000,
-    });
+        headers: HEADERS,
+      }
+    );
 
     return response.data;
   } catch (error) {
-    console.error(
-      "❌ REVERSE GEOCODE ERROR:",
-      error.response?.data || error.message
-    );
-
-    throw new Error("Failed reverse geocoding");
+    throw new Error("Reverse geocode failed");
   }
 };
 
-// 🛣️ Route API
+// 🛣️ Route
 export const getRouteData = async (start, end) => {
   try {
     const response = await axios.post(
@@ -87,18 +98,13 @@ export const getRouteData = async (start, end) => {
           Authorization: process.env.ORS_API_KEY,
           "Content-Type": "application/json",
         },
-
-        timeout: 15000,
       }
     );
 
     return response.data;
   } catch (error) {
-    console.error(
-      "❌ ROUTE ERROR:",
-      error.response?.data || error.message
-    );
+    console.error(error.response?.data);
 
-    throw new Error("Failed to fetch route");
+    throw new Error("Route fetch failed");
   }
 };
